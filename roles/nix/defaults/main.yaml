@@ -1,0 +1,23 @@
+# Debian's multi-user Nix: nix-bin plus the nix-daemon systemd units, build
+# users (nixbld1..10) and the /nix tree from tmpfiles.d.
+nix_packages:
+  - nix-setup-systemd
+
+# Users allowed to talk to the daemon. Debian limits the daemon socket to the
+# nix-users group, so anyone not in it can't run nix at all.
+nix_users:
+  - "{{ target_user }}"
+
+# Written to /etc/nix/nix.conf. Lists are joined with spaces.
+#
+# trusted-users can add binary caches and import unsigned paths, which is
+# root-equivalent, keep it to people who have sudo anyway.
+#
+# Debian sets up no channel, so nix-path points <nixpkgs> (nix-shell -p,
+# shell.nix) at the nixpkgs flake from the registry instead.
+nix_settings:
+  sandbox: true
+  experimental-features: [nix-command, flakes]
+  trusted-users: [root, "{{ target_user }}"]
+  nix-path: nixpkgs=flake:nixpkgs
+  auto-optimise-store: true

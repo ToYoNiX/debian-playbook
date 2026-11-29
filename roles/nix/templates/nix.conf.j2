@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+# see https://nixos.org/manual/nix/stable/command-ref/conf-file
+{% for key, value in nix_settings.items() %}
+{% if value is boolean %}
+{{ key }} = {{ value | lower }}
+{% elif value is string %}
+{{ key }} = {{ value }}
+{% else %}
+{{ key }} = {{ value | join(' ') }}
+{% endif %}
+{% endfor %}

@@ -1,0 +1,44 @@
+- name: Install Nix
+  ansible.builtin.apt:
+    name: "{{ nix_packages }}"
+    state: present
+
+- name: Configure Nix
+  ansible.builtin.template:
+    src: nix.conf.j2
+    dest: /etc/nix/nix.conf
+    mode: "0644"
+  notify: Restart nix-daemon
+
+- name: Create /etc/environment.d
+  ansible.builtin.file:
+    path: /etc/environment.d
+    state: directory
+    mode: "0755"
+
+# Only for graphical (systemd user) sessions, SSH logins read nix-path from
+# nix.conf since nothing sets NIX_PATH there.
+- name: Point NIX_PATH at the nixpkgs flake
+  ansible.builtin.template:
+    src: nix-path.conf.j2
+    dest: /etc/environment.d/nix-path.conf
+    mode: "0644"
+  when: "'nix-path' in nix_settings"
+
+- name: Remove the NIX_PATH override
+  ansible.builtin.file:
+    path: /etc/environment.d/nix-path.conf
+    state: absent
+  when: "'nix-path' not in nix_settings"
+
+- name: Enable the Nix daemon
+  ansible.builtin.service:
+    name: nix-daemon.socket
+    enabled: true
+
+- name: Add users to the nix-users group
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: nix-users
+    append: true
+  loop: "{{ nix_users }}"

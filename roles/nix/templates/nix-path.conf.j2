@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+# Debian's /usr/lib/environment.d/nix-daemon.conf points NIX_PATH at per-user
+# channels that are never created, and NIX_PATH wins over nix-path in
+# nix.conf. This file sorts after it, so its NIX_PATH is the one that sticks.
+NIX_PATH={{ nix_settings['nix-path'] }}
