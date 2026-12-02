@@ -1,0 +1,120 @@
+- name: Check that a Glances password is set
+  ansible.builtin.assert:
+    that: glances_password is defined and glances_password | length > 0
+    fail_msg: >-
+      Set glances_password in a vault file (inventory/group_vars/all/vault.yaml
+      or inventory/host_vars/{{ inventory_hostname }}/secrets.yaml).
+    quiet: true
+
+- name: Install Glances, lm-sensors and stunnel
+  ansible.builtin.apt:
+    name: "{{ glances_packages }}"
+    state: present
+
+# Glances reads the password from ~/.config/glances/<user>.pwd of the user
+# it runs as, the glances system user's home is /var/lib/glances.
+- name: Create the Glances config folder
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: glances
+    group: glances
+    mode: "0700"
+  loop:
+    - /var/lib/glances
+    - /var/lib/glances/.config
+    - /var/lib/glances/.config/glances
+
+- name: Set the Glances password
+  ansible.builtin.command:
+    argv:
+      - python3
+      - -I
+      - -c
+      - "{{ lookup('ansible.builtin.file', 'glances_password.py') }}"
+      - /var/lib/glances/.config/glances/{{ glances_username }}.pwd
+    stdin: "{{ glances_password }}"
+    stdin_add_newline: false
+  register: glances_password_file
+  changed_when: "'changed' in glances_password_file.stdout"
+  no_log: true
+  notify: Restart glances
+
+- name: Let only glances read the password file
+  ansible.builtin.file:
+    path: /var/lib/glances/.config/glances/{{ glances_username }}.pwd
+    owner: glances
+    group: glances
+    mode: "0600"
+
+- name: Create the Glances service override folder
+  ansible.builtin.file:
+    path: /etc/systemd/system/glances.service.d
+    state: directory
+    mode: "0755"
+
+- name: Run Glances as an API server on localhost
+  ansible.builtin.template:
+    src: glances.service.j2
+    dest: /etc/systemd/system/glances.service.d/override.conf
+    mode: "0644"
+  notify: Restart glances
+
+- name: Make a self-signed certificate for Glances
+  ansible.builtin.command:
+    argv:
+      - openssl
+      - req
+      - -x509
+      - -newkey
+      - ec
+      - -pkeyopt
+      - ec_paramgen_curve:prime256v1
+      - -noenc
+      - -days
+      - "{{ glances_tls_days | string }}"
+      - -subj
+      - /CN={{ ansible_hostname }}
+      - -addext
+      - "subjectAltName=DNS:{{ ansible_hostname }}{{ (',IP:' ~ ansible_default_ipv4.address) if ansible_default_ipv4.address is defined else '' }}"
+      - -keyout
+      - "{{ glances_tls_key }}"
+      - -out
+      - "{{ glances_tls_cert }}"
+    creates: "{{ glances_tls_cert }}"
+  notify: Restart stunnel for glances
+
+# stunnel reads it as root before dropping to the stunnel4 user.
+- name: Keep the Glances TLS key private
+  ansible.builtin.file:
+    path: "{{ glances_tls_key }}"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Configure stunnel for Glances
+  ansible.builtin.template:
+    src: stunnel.conf.j2
+    dest: /etc/stunnel/glances.conf
+    mode: "0644"
+  notify: Restart stunnel for glances
+
+- name: Open the Glances port
+  ansible.builtin.include_role:
+    name: firewall
+    tasks_from: allow
+  vars:
+    firewall_rules: "{{ glances_firewall_rules }}"
+
+- name: Start Glances on boot
+  ansible.builtin.systemd_service:
+    name: glances.service
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Start stunnel for Glances on boot
+  ansible.builtin.systemd_service:
+    name: stunnel@glances.service
+    enabled: true
+    state: started

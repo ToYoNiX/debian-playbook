@@ -1,0 +1,39 @@
+# Glances as a server: its REST API (glances -w) answers only on localhost,
+# stunnel puts TLS in front of it on glances_port. The Debian package leaves
+# out the built web UI, so this serves the API (/api/4/...) only, which is
+# what Home Assistant, Homepage and curl talk to. The glances -c client
+# can't be used, it only speaks plain http.
+#
+# NVIDIA GPU stats need python3-pynvml, the nvidia role installs it with
+# the driver.
+#
+# Use it with: curl -k -u glances:<password> https://<host>:61208/api/4/cpu
+glances_packages:
+  - glances
+  # psutil reads temperatures and fans from the kernel, lm-sensors adds
+  # sensors-detect (finds the driver for the board's fan chip) and sensors.
+  - lm-sensors
+  # Needed by glances -w, only recommended by the package.
+  - python3-uvicorn
+  - python3-jinja2
+  - stunnel4
+
+# TLS port others connect to, 61208 is Glances' own web server port.
+glances_port: 61208
+# Plain http port Glances listens on, localhost only.
+glances_backend_port: 61207
+
+# Login for the API. Set glances_password in a vault file, e.g.
+# inventory/group_vars/all/vault.yaml or host_vars/<host>/secrets.yaml.
+glances_username: glances
+# glances_password: "..."
+
+# Certificate and key stunnel serves. When the files don't exist a
+# self-signed pair is made (valid 10 years, for the hostname and IP).
+# Point these at your own files to use a real certificate.
+glances_tls_cert: /etc/stunnel/glances.crt
+glances_tls_key: /etc/stunnel/glances.key
+glances_tls_days: 3650
+
+glances_firewall_rules:
+  - { port: "{{ glances_port }}", proto: tcp, comment: glances }

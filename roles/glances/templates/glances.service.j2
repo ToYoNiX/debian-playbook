@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+# Replaces the packaged XML-RPC server (glances -s) with the REST API on
+# localhost, run as the glances user instead of root.
+[Service]
+ExecStart=
+ExecStart=/usr/bin/glances -w --disable-webui --disable-check-update -B 127.0.0.1 -p {{ glances_backend_port }} -u {{ glances_username }} --password
+User=glances
+Group=glances
+Restart=on-failure

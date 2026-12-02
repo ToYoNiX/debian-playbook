@@ -1,0 +1,10 @@
+- name: Restart glances
+  ansible.builtin.systemd_service:
+    name: glances.service
+    state: restarted
+    daemon_reload: true
+
+- name: Restart stunnel for glances
+  ansible.builtin.systemd_service:
+    name: stunnel@glances.service
+    state: restarted

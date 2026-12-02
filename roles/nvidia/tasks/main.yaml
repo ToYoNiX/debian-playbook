@@ -29,9 +29,11 @@
   when: nvidia_i386_libs and 'i386' not in nvidia_foreign_archs.stdout_lines
   changed_when: true
 
+# python3-pynvml: Python bindings for the driver's NVML, Glances reads the
+# GPU's load, memory, temperature and fan through it.
 - name: Install the proprietary driver
   ansible.builtin.apt:
-    name: "{{ ['cuda-drivers'] + (['libcuda1:i386', 'nvidia-driver-libs:i386'] if nvidia_i386_libs else []) }}"
+    name: "{{ ['cuda-drivers', 'python3-pynvml'] + (['libcuda1:i386', 'nvidia-driver-libs:i386'] if nvidia_i386_libs else []) }}"
     state: present
     update_cache: true
   notify: Remind to reboot for the NVIDIA driver

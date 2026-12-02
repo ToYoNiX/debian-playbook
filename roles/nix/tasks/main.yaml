@@ -3,6 +3,21 @@
     name: "{{ nix_packages }}"
     state: present
 
+# Nix's glibc can't read Debian's per-locale directories, it only looks for
+# /usr/lib/locale/locale-archive. Debian skips building that file while
+# locales-all is installed (and gnome-core depends on locales-all), so every
+# Nix program warns "cannot change locale". Building the archive by hand
+# from /etc/locale.gen fixes it, and it works in pure shells too.
+- name: Install locales
+  ansible.builtin.apt:
+    name: locales
+    state: present
+
+- name: Build the locale archive for Nix
+  ansible.builtin.command:
+    cmd: locale-gen
+    creates: /usr/lib/locale/locale-archive
+
 - name: Configure Nix
   ansible.builtin.template:
     src: nix.conf.j2

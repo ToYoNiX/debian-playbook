@@ -1,0 +1,14 @@
+; {{ ansible_managed }}
+; TLS in front of the Glances API, run by stunnel@glances.service.
+; stunnel@.service is Type=simple, so stay in the foreground.
+foreground = yes
+pid =
+setuid = stunnel4
+setgid = stunnel4
+
+[glances]
+accept = {{ glances_port }}
+connect = 127.0.0.1:{{ glances_backend_port }}
+cert = {{ glances_tls_cert }}
+key = {{ glances_tls_key }}
+sslVersionMin = TLSv1.2
