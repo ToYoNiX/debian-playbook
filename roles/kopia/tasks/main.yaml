@@ -1,0 +1,33 @@
+# KopiaUI from Kopia's apt repo, following
+# https://kopia.io/docs/installation/#linux-installation-using-apt-debian-ubuntu
+#
+# The one-line source and dearmored key from those instructions, replaced by
+# the deb822 source below so apt does not see the repo twice.
+- name: Remove the old Kopia source and key
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/kopia.list
+    - /etc/apt/keyrings/kopia-keyring.gpg
+
+- name: Add the Kopia repository
+  ansible.builtin.deb822_repository:
+    name: kopia
+    types: deb
+    uris: "{{ kopia_repo }}"
+    suites: stable
+    components: main
+    signed_by: "{{ kopia_key }}"
+
+- name: Install KopiaUI
+  ansible.builtin.apt:
+    name: "{{ kopia_packages }}"
+    state: present
+    update_cache: true
+
+- name: Start KopiaUI with the session
+  ansible.builtin.include_role:
+    name: autostart
+  vars:
+    autostart_entries: "{{ kopia_autostart }}"

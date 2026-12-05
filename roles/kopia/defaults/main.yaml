@@ -1,0 +1,19 @@
+kopia_repo: https://packages.kopia.io/apt/
+kopia_key: https://kopia.io/signing-key
+
+# kopia-ui bundles the kopia CLI.
+kopia_packages:
+  - kopia-ui
+
+# Started in the tray with the session so scheduled snapshots run, see
+# roles/autostart/defaults/main.yaml. Same file and contents KopiaUI writes
+# for its own "Launch At Startup" option, so toggling it there still works.
+kopia_autostart:
+  - type: custom
+    file: kopia-ui
+    name: kopia-ui
+    exec: /opt/KopiaUI/kopia-ui
+    fields:
+      Version: "1.0"
+      Comment: kopia-uistartup script
+      StartupNotify: "false"

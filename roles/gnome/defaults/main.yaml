@@ -52,7 +52,13 @@ gnome_extensions:
     apt: gnome-shell-extension-gsconnect
   - uuid: AlphabeticalAppGrid@stuarthayhurst
   - uuid: BingWallpaper@ineffable-gmail.com
+  # Indicator as a panel button (0 off, 1 system tray, 2 panel button), and
+  # UPower devices like game controllers shown alongside Bluetooth ones.
   - uuid: Bluetooth-Battery-Meter@maniacx.github.com
+    dconf: /org/gnome/shell/extensions/Bluetooth-Battery-Meter
+    settings:
+      indicator-type: "2"
+      enable-upower-level-icon: "true"
   # Copyous needs libgda (with SQLite) and GSound.
   - uuid: copyous@boerdereinar.dev
     packages: [gir1.2-gda-5.0, gir1.2-gsound-1.0]
