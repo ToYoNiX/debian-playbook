@@ -16,3 +16,12 @@
     - mangohud
     - gamescope
     - vkbasalt
+
+- name: Gaming machines running GNOME
+  hosts: gaming:&gnome
+  become: true
+  # A dry run (--check) installs nothing, so later steps that need those
+  # packages fail. Keep going so the whole run is shown, real runs still stop.
+  ignore_errors: "{{ ansible_check_mode }}"
+  roles:
+    - gamesir_battery

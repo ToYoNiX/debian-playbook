@@ -1,0 +1,9 @@
+# GameSir Battery, my GNOME extension that shows the battery of GameSir
+# controllers (the Nova 2 Lite's isn't visible to UPower). Installed the way
+# its README does it by hand: a git clone straight into the extensions
+# directory, its schema compiled, and its udev rule so the user can read the
+# controller. Each run pulls gamesir_battery_version.
+gamesir_battery_repo: https://github.com/ToYoNiX/gamesir-battery.git
+gamesir_battery_version: main
+gamesir_battery_uuid: gamesir-battery@toyonix.github.io
+gamesir_battery_udev_rule: 70-gamesir-battery.rules

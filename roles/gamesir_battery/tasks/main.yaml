@@ -1,0 +1,59 @@
+- name: Look up the home directory of {{ target_user }}
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ target_user }}"
+
+- name: Set the extension directory
+  ansible.builtin.set_fact:
+    gamesir_battery_dir: "{{ getent_passwd[target_user][4] }}/.local/share/gnome-shell/extensions/{{ gamesir_battery_uuid }}"
+
+- name: Clone GameSir Battery into the GNOME extensions
+  become: true
+  become_user: "{{ target_user }}"
+  ansible.builtin.git:
+    repo: "{{ gamesir_battery_repo }}"
+    dest: "{{ gamesir_battery_dir }}"
+    version: "{{ gamesir_battery_version }}"
+  register: gamesir_battery_clone
+
+# The rule comes from the clone, so it stays the one the extension expects.
+- name: Install the GameSir udev rule
+  ansible.builtin.copy:
+    src: "{{ gamesir_battery_dir }}/udev/{{ gamesir_battery_udev_rule }}"
+    dest: /etc/udev/rules.d/{{ gamesir_battery_udev_rule }}
+    remote_src: true
+    mode: "0644"
+  notify: Reload udev rules
+
+- name: Check for the compiled schema
+  ansible.builtin.stat:
+    path: "{{ gamesir_battery_dir }}/schemas/gschemas.compiled"
+  register: gamesir_battery_schema
+
+- name: Compile the settings schema
+  become: true
+  become_user: "{{ target_user }}"
+  ansible.builtin.command:
+    cmd: glib-compile-schemas schemas
+    chdir: "{{ gamesir_battery_dir }}"
+  changed_when: true
+  when: gamesir_battery_clone is changed or not gamesir_battery_schema.stat.exists
+
+# Same as the gnome role: adds to what is already enabled, takes effect at
+# the next login.
+- name: Read the enabled extensions
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.dconf:
+    key: /org/gnome/shell/enabled-extensions
+    state: read
+  register: gamesir_battery_enabled
+
+- name: Enable GameSir Battery
+  become: true
+  become_user: "{{ target_user }}"
+  vars:
+    gamesir_battery_enabled_now: "{{ (gamesir_battery_enabled.value | default('[]', true) | regex_replace('^@as ', '')) | from_yaml }}"
+  community.general.dconf:
+    key: /org/gnome/shell/enabled-extensions
+    value: "{{ (gamesir_battery_enabled_now + [gamesir_battery_uuid]) | unique | to_json }}"
