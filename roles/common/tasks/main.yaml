@@ -38,6 +38,27 @@
     enabled: true
     state: started
 
+- name: Look up the home directory of {{ target_user }}
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ target_user }}"
+
+# Every terminal or ssh login joins the same tmux session, made on first use.
+# The session outlives the terminal or a dropped connection, so the next
+# shell lands back where the last one was. Leaving tmux (exit or detach)
+# also closes the shell. If tmux fails to start, the plain shell stays.
+# Debian's .bashrc already returns early for non-interactive shells.
+- name: Start bash inside tmux
+  become: true
+  become_user: "{{ target_user }}"
+  ansible.builtin.blockinfile:
+    path: "{{ getent_passwd[target_user][4] }}/.bashrc"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK: tmux"
+    block: |
+      if [ -z "$TMUX" ] && [ -t 0 ] && [ -t 1 ] && command -v tmux >/dev/null; then
+          tmux new-session -A -s main && exit
+      fi
+
 - name: Set the git identity
   become: true
   become_user: "{{ target_user }}"
