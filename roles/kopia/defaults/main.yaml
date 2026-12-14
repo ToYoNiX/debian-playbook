@@ -1,8 +1,10 @@
 kopia_repo: https://packages.kopia.io/apt/
 kopia_key: https://kopia.io/signing-key
 
-# kopia-ui bundles the kopia CLI.
+# kopia-ui bundles the kopia CLI but the CLI contains more functions like
+# verifications and cleaning incompelete snapshots.
 kopia_packages:
+  - kopia
   - kopia-ui
 
 # Started in the tray with the session so scheduled snapshots run, see
