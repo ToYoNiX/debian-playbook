@@ -1,1 +1,4 @@
 ansible_user: assem
+
+# B450 AORUS ELITE V2: its RGB Fusion 2 controller is on the AMD SMBus.
+openrgb_acpi_enforce_resources_lax: true

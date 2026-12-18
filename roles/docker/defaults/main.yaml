@@ -8,3 +8,12 @@ docker_packages:
 # Users allowed to run docker without sudo.
 docker_users:
   - "{{ target_user }}"
+
+# Mirrors Docker pulls Docker Hub images through (registry-mirrors in
+# /etc/docker/daemon.json), e.g. "http://registry.lan". Docker only uses
+# mirrors for Docker Hub images, other registries are pulled by full name.
+docker_registry_mirrors: []
+
+# Registries Docker may reach over plain HTTP or with an untrusted certificate
+# (insecure-registries in /etc/docker/daemon.json), as host or host:port.
+docker_insecure_registries: []

@@ -1,0 +1,17 @@
+# OpenRGB from flathub, for the motherboard, GPU, RAM and peripheral RGB.
+openrgb_flatpak: org.openrgb.OpenRGB
+
+# i2c-tools: i2cdetect, to check which RGB controllers answer on the SMBus
+# and GPU buses.
+openrgb_packages:
+  - i2c-tools
+
+# The Flatpak doesn't install udev rules, since 1.0 OpenRGB generates them
+# itself. Without them only root can reach the USB and I2C devices.
+openrgb_udev_rule: 60-openrgb.rules
+
+# AMD boards keep the motherboard SMBus (where the RGB controller sits)
+# reserved for ACPI, so Linux never registers it. Setting this adds
+# acpi_enforce_resources=lax to the kernel command line to free it. Enable
+# per host in host_vars, it needs a reboot.
+openrgb_acpi_enforce_resources_lax: false

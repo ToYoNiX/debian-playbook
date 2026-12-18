@@ -32,6 +32,7 @@
     - telegram
     - zoom
     - kopia
+    - openrgb
 
 - name: GNOME desktops
   hosts: gnome

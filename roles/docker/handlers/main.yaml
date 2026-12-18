@@ -1,0 +1,5 @@
+# Registry settings are applied on reload, which keeps containers running.
+- name: Reload docker
+  ansible.builtin.systemd_service:
+    name: docker
+    state: reloaded

@@ -1,0 +1,11 @@
+- name: Reload udev rules for OpenRGB
+  ansible.builtin.shell: udevadm control --reload-rules && udevadm trigger
+  changed_when: true
+
+- name: Update GRUB for OpenRGB
+  ansible.builtin.command: update-grub
+  changed_when: true
+
+- name: Remind to reboot for OpenRGB
+  ansible.builtin.debug:
+    msg: The kernel command line changed, reboot {{ inventory_hostname }} then check for "SMBus PIIX4" with i2cdetect -l.

@@ -25,3 +25,35 @@
     groups: docker
     append: true
   loop: "{{ docker_users }}"
+
+# nvidia-ctk also writes to daemon.json, so merge into what is there instead
+# of overwriting the whole file.
+- name: Read the current Docker daemon config
+  ansible.builtin.slurp:
+    src: /etc/docker/daemon.json
+  register: docker_daemon_json
+  failed_when: false
+
+- name: Create the Docker config directory
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# Empty lists are written as [] rather than left out: a reload only applies
+# keys that are in the file, so a removed key would stay active until restart.
+- name: Set the registries in the Docker daemon config
+  vars:
+    docker_daemon_current: "{{ (docker_daemon_json.content | b64decode | from_json) if docker_daemon_json.content is defined else {} }}"
+    docker_daemon_registries:
+      registry-mirrors: "{{ docker_registry_mirrors }}"
+      insecure-registries: "{{ docker_insecure_registries }}"
+  ansible.builtin.copy:
+    content: "{{ docker_daemon_current | combine(docker_daemon_registries) | to_nice_json }}\n"
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload docker
