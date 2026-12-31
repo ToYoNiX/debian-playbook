@@ -51,6 +51,10 @@ gnome_extensions:
   - uuid: gsconnect@andyholmes.github.io
     apt: gnome-shell-extension-gsconnect
   - uuid: AlphabeticalAppGrid@stuarthayhurst
+  - uuid: Always-Show-Titles-In-Overview@gmail.com
+    dconf: /org/gnome/shell/extensions/always-show-titles-in-overview
+    settings:
+      always-show-window-closebuttons: "true"
   - uuid: BingWallpaper@ineffable-gmail.com
   # Indicator as a panel button (0 off, 1 system tray, 2 panel button).
   # Controllers are left to their own extensions, like gamesir_battery.
