@@ -1,5 +1,12 @@
-# OpenRGB from flathub, for the motherboard, GPU, RAM and peripheral RGB.
+# OpenRGB for the motherboard, GPU, RAM and peripheral RGB. Installed from
+# the Flatpak bundle the GitLab pipeline builds out of master, so it has the
+# newest device support. Every run updates it to the newest successful build.
 openrgb_flatpak: org.openrgb.OpenRGB
+openrgb_pipeline_url: https://gitlab.com/CalcProgrammer1/OpenRGB/-/jobs/artifacts/master/download?job=Linux%20amd64%20Flatpak
+
+# Holds the GitLab job id of the installed build, to tell when a newer one
+# is out.
+openrgb_pipeline_marker: /var/lib/openrgb-pipeline-job
 
 # i2c-tools: i2cdetect, to check which RGB controllers answer on the SMBus
 # and GPU buses.
